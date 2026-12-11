@@ -479,6 +479,8 @@ function pmToggle() {
 function pmNext(completed) {
   if (pm.phase === "work") {
     if (completed) {
+      // Page left open past midnight: start a new day's count
+      if (store.get("timer.pomodoro", {}).day !== todayKey()) pm.doneToday = 0;
       pm.doneToday++;
       store.set("timer.pomodoro", { day: todayKey(), count: pm.doneToday });
     }

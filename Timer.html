@@ -116,12 +116,12 @@
                 </svg>
                 <div class="ring-center">
                     <div class="tm-inputs" id="tm-inputs">
-                        <label><input type="number" id="tm-h" min="0" max="99" value="0" class="mono"><span>h</span></label>
-                        <label><input type="number" id="tm-m" min="0" max="59" value="5" class="mono"><span>m</span></label>
-                        <label><input type="number" id="tm-s" min="0" max="59" value="0" class="mono"><span>s</span></label>
+                        <label><input type="number" id="tm-h" aria-label="Hours" min="0" max="99" value="0" class="mono"><span>h</span></label>
+                        <label><input type="number" id="tm-m" aria-label="Minutes" min="0" max="59" value="5" class="mono"><span>m</span></label>
+                        <label><input type="number" id="tm-s" aria-label="Seconds" min="0" max="59" value="0" class="mono"><span>s</span></label>
                     </div>
                     <div class="big mono hidden" id="tm-time">00:05:00</div>
-                    <div class="sub" id="tm-end">Scroll or type to set</div>
+                    <div class="sub" id="tm-end" aria-live="polite">Scroll or type to set</div>
                 </div>
             </div>
 
@@ -156,7 +156,7 @@
                     <circle class="ring-fg" id="pm-ring" cx="110" cy="110" r="100"/>
                 </svg>
                 <div class="ring-center">
-                    <div class="sub upper" id="pm-label">Focus</div>
+                    <div class="sub upper" id="pm-label" aria-live="polite">Focus</div>
                     <div class="big mono" id="pm-time">25:00</div>
                     <div class="dots" id="pm-dots"><i></i><i></i><i></i><i></i></div>
                 </div>
@@ -210,7 +210,7 @@
     </aside>
 
     <!-- ================= ALARM POPUP ================= -->
-    <div class="alarm" id="alarm" role="alertdialog" aria-labelledby="alarm-title">
+    <div class="alarm" id="alarm" role="alertdialog" aria-modal="true" aria-labelledby="alarm-title" aria-describedby="alarm-msg">
         <div class="alarm-card">
             <div class="alarm-icon">⏰</div>
             <h2 id="alarm-title">Time's up!</h2>
@@ -222,7 +222,7 @@
         </div>
     </div>
 
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="background.js"></script>
     <script src="Timer.js"></script>

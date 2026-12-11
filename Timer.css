@@ -526,10 +526,11 @@ main {
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     transform: translateX(105%);
-    transition: transform 0.45s cubic-bezier(.2, .8, .2, 1);
+    transition: transform 0.45s cubic-bezier(.2, .8, .2, 1), visibility 0s 0.45s;
+    visibility: hidden; /* keeps the closed drawer out of the Tab order */
     z-index: 11;
 }
-body.drawer-open .drawer { transform: none; }
+body.drawer-open .drawer { transform: none; visibility: visible; transition: transform 0.45s cubic-bezier(.2, .8, .2, 1); }
 body.drawer-open .scrim { opacity: 1; pointer-events: auto; }
 .drawer h2 { font-size: 22px; font-weight: 600; }
 
@@ -610,9 +611,10 @@ body.drawer-open .scrim { opacity: 1; pointer-events: auto; }
     -webkit-backdrop-filter: blur(8px);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s;
+    visibility: hidden; /* hidden alarm buttons must not get focus */
+    transition: opacity 0.3s, visibility 0s 0.3s;
 }
-.alarm.show { opacity: 1; pointer-events: auto; }
+.alarm.show { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity 0.3s; }
 .alarm-card {
     width: min(380px, 100%);
     padding: 34px 28px;
@@ -676,5 +678,7 @@ body.drawer-open .scrim { opacity: 1; pointer-events: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .aurora span, .bg-photo, .colon, .personal-touch b { animation: none; }
+    .aurora span, .bg-photo, .colon, .personal-touch b,
+    .view.active, .digits.pop, .ring-wrap.warn, .laps li, .alarm-icon { animation: none; }
+    .drawer, .alarm-card, .toast { transition: none; }
 }

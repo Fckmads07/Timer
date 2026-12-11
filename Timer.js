@@ -132,7 +132,10 @@ function showView(view) {
   currentView = view;
   store.set("timer.view", view);
   history.replaceState(null, "", "#" + view);
-  $$(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  $$(".tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === view);
+    b.setAttribute("aria-selected", b.dataset.view === view);
+  });
   $$(".view").forEach((s) => s.classList.toggle("active", s.id === "view-" + view));
   moveIndicator();
 }
@@ -476,6 +479,8 @@ function pmToggle() {
 function pmNext(completed) {
   if (pm.phase === "work") {
     if (completed) {
+      // Page left open past midnight: start a new day's count
+      if (store.get("timer.pomodoro", {}).day !== todayKey()) pm.doneToday = 0;
       pm.doneToday++;
       store.set("timer.pomodoro", { day: todayKey(), count: pm.doneToday });
     }

@@ -132,7 +132,10 @@ function showView(view) {
   currentView = view;
   store.set("timer.view", view);
   history.replaceState(null, "", "#" + view);
-  $$(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  $$(".tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === view);
+    b.setAttribute("aria-selected", b.dataset.view === view);
+  });
   $$(".view").forEach((s) => s.classList.toggle("active", s.id === "view-" + view));
   moveIndicator();
 }

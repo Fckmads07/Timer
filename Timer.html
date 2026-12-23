@@ -6,14 +6,14 @@
     <link rel="icon" type="image/x-icon" href="./f813828474e1252f9784d7bb17917079.jpg">
     <title>Timer</title>
 
-    <!-- Google Fonts: Poppins for text, JetBrains Mono for the numbers -->
+    <!-- Google Fonts: Hanken Grotesk for text, Martian Mono (wide, all digits the same width) for the numbers -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="Timer.css">
 </head>
-<body data-bg="network">
+<body data-bg="scene">
 
     <!-- ================= ANIMATED BACKGROUND ================= -->
     <div class="bg" aria-hidden="true">
@@ -22,6 +22,7 @@
         <canvas id="bg-canvas"></canvas>
         <div class="vignette"></div>
     </div>
+    <canvas id="scene" aria-hidden="true"></canvas>
 
     <!-- ================= TOP BAR ================= -->
     <header class="topbar">
@@ -52,7 +53,7 @@
 
             <div class="clock-layout">
                 <!-- Analog clock (ticks + numbers are generated in Timer.js) -->
-                <svg class="analog" viewBox="0 0 200 200">
+                <svg class="analog stage" viewBox="0 0 200 200">
                     <circle class="face" cx="100" cy="100" r="96"/>
                     <circle class="sec-ring" id="sec-ring" cx="100" cy="100" r="96"/>
                     <g id="ticks"></g>
@@ -87,7 +88,7 @@
         <!-- ================= STOPWATCH ================= -->
         <section class="view" id="view-stopwatch">
             <div class="ring-wrap">
-                <svg class="ring" viewBox="0 0 220 220">
+                <svg class="ring stage" viewBox="0 0 220 220">
                     <circle class="ring-bg" cx="110" cy="110" r="100"/>
                     <circle class="ring-fg" id="sw-ring" cx="110" cy="110" r="100"/>
                 </svg>
@@ -110,7 +111,7 @@
         <!-- ================= TIMER (COUNTDOWN) ================= -->
         <section class="view" id="view-timer">
             <div class="ring-wrap">
-                <svg class="ring" viewBox="0 0 220 220">
+                <svg class="ring stage" viewBox="0 0 220 220">
                     <circle class="ring-bg" cx="110" cy="110" r="100"/>
                     <circle class="ring-fg" id="tm-ring" cx="110" cy="110" r="100"/>
                 </svg>
@@ -151,7 +152,7 @@
             </div>
 
             <div class="ring-wrap">
-                <svg class="ring" viewBox="0 0 220 220">
+                <svg class="ring stage" viewBox="0 0 220 220">
                     <circle class="ring-bg" cx="110" cy="110" r="100"/>
                     <circle class="ring-fg" id="pm-ring" cx="110" cy="110" r="100"/>
                 </svg>
@@ -179,6 +180,7 @@
         <div class="field">
             <label>Background</label>
             <div class="seg" id="bg-seg">
+                <button data-bg="scene">3D</button>
                 <button data-bg="network">Network</button>
                 <button data-bg="stars">Warp</button>
                 <button data-bg="waves">Waves</button>
@@ -225,6 +227,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="background.js"></script>
+    <script src="scene.js"></script>
     <script src="Timer.js"></script>
 </body>
 </html>

@@ -1,10 +1,24 @@
 # ⏱ Timer by Madhav
 
-A time-keeping web app in plain HTML, CSS and JavaScript (no frameworks, no build step), with an animated background.
+A time-keeping web app in plain HTML, CSS and JavaScript (no frameworks, no build step), with 3D instruments made of light.
+
+![The hourglass, the coil, the clock and the Pomodoro core](screenshots/instruments.jpg)
 
 Open `Timer.html` in a browser to use it.
 
 ## Features
+
+### 🧊 3D instruments
+17,000 points of light (9,000 on a phone) take the shape of the open tab and fly from one shape to the next. They tell the real time, they are not a decoration:
+
+| Tab | Shape |
+|---|---|
+| Clock | 60 pillars around a tilted dial; a wave follows the seconds |
+| Stopwatch | A wound coil that lights up once per minute |
+| Timer | An hourglass: the sand left on top is the time left |
+| Pomodoro | A core that fills up during the phase, with a moon for each focus session done |
+
+Drag a shape to turn it. It is written in raw WebGL, without any library, in [`scene.js`](scene.js). Without WebGL the page uses the Network background instead, and with "reduce motion" on, the shapes stay still.
 
 ### 🕐 Clock
 - Analog clock with smoothly sweeping hands and a glowing seconds ring
@@ -28,7 +42,7 @@ Open `Timer.html` in a browser to use it.
 - Each phase has its own colour, and progress dots track the 4-session cycle
 - Can start the next phase on its own, and counts the focus sessions completed today
 
-### 🎨 Animated background (choose it in ⚙ Settings)
+### 🎨 Other backgrounds (choose them in ⚙ Settings)
 | Mode | Description |
 |------|-------------|
 | **Network** | Drifting particles that link up and move away from the mouse |
@@ -58,4 +72,5 @@ You can link straight to a tab: `Timer.html#stopwatch`, `#timer` or `#pomodoro`.
 - `Timer.html`: page structure
 - `Timer.css`: styles, animations and responsive layout
 - `Timer.js`: clock, stopwatch, timer, Pomodoro, settings and shortcuts
-- `background.js`: the animated canvas background
+- `scene.js`: the 3D instruments (WebGL)
+- `background.js`: the other animated backgrounds

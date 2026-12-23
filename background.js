@@ -1,7 +1,8 @@
 /* =====================================================================
    Animated background engine
    Modes: "network" (connected particles), "stars" (warp speed),
-          "waves" (flowing sine waves), "photo" (floating bokeh over photo)
+          "waves" (flowing sine waves), "photo" (floating bokeh over photo),
+          "scene" (nothing here: scene.js draws the 3D instruments)
    Exposes window.Background.setMode(mode) / .setAccent(hex)
    ===================================================================== */
 (() => {
@@ -210,11 +211,11 @@
     }
   }
 
-  const drawers = { network: drawNetwork, stars: drawStars, waves: drawWaves, photo: drawBokeh };
+  const drawers = { network: drawNetwork, stars: drawStars, waves: drawWaves, photo: drawBokeh, scene: () => {} };
 
   function loop() {
     t += 0.016 * SPEED;
-    (drawers[mode] || drawNetwork)();
+    drawers[mode]();
     requestAnimationFrame(loop);
   }
 

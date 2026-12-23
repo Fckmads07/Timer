@@ -43,10 +43,16 @@ const store = {
 };
 
 const settings = Object.assign(
-  { bg: "network", accent: "#00e0ff", h24: false, sound: true, lang: "en-CA",
+  { bg: "scene", accent: "#8fa4ff", h24: false, sound: true, lang: "en-CA",
     autoStart: true, work: 25, short: 5, long: 15 },
   store.get("timer.settings", {})
 );
+// Settings saved before the 3D instruments existed: show them once, the old backgrounds stay available.
+if (settings.v !== 2) {
+  settings.v = 2;
+  settings.bg = "scene";
+  if (settings.accent === "#00e0ff") settings.accent = "#8fa4ff";
+}
 const saveSettings = () => store.set("timer.settings", settings);
 
 /* ---------------- Sound (Web Audio, no files needed) ---------------- */
@@ -131,6 +137,7 @@ function moveIndicator() {
 function showView(view) {
   currentView = view;
   store.set("timer.view", view);
+  document.body.dataset.view = view;
   history.replaceState(null, "", "#" + view);
   $$(".tab").forEach((b) => {
     b.classList.toggle("active", b.dataset.view === view);
@@ -190,7 +197,7 @@ function buildWorld() {
     parts: new Intl.DateTimeFormat("en-US", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: tz }),
   }));
   $("#world").innerHTML = CITIES.map(([name]) =>
-    `<div class="city"><div class="name"><span>${name}</span><span class="icon"></span></div><div class="time mono">--:--</div><div class="diff"></div></div>`
+    `<div class="city"><div class="name"><span>${name}</span><span class="globe" role="img"></span></div><div class="time mono">--:--</div><div class="diff"></div></div>`
   ).join("");
 }
 
@@ -212,7 +219,9 @@ function updateWorld(now) {
     const period = parts.filter((x) => x.type === "dayPeriod").map((x) => x.value).join("");
     const clock = parts.filter((x) => x.type !== "dayPeriod").map((x) => x.value).join("").trim();
     card.querySelector(".time").innerHTML = clock + (period ? ` <small>${period}</small>` : "");
-    card.querySelector(".icon").textContent = info.hour >= 6 && info.hour < 19 ? "☀" : "☾";
+    const globe = card.querySelector(".globe");
+    globe.style.setProperty("--hour", info.hour);
+    globe.setAttribute("aria-label", info.hour >= 6 && info.hour < 19 ? "Day" : "Night");
 
     const h = info.diffMin / 60;
     const label = h === 0 ? "Same time" : `${h > 0 ? "+" : "−"}${Math.abs(h)}h`;
@@ -533,7 +542,7 @@ $$("#pm-pills button").forEach((b) => b.addEventListener("click", () => pmSetPha
 /* =====================================================================
    SETTINGS
    ===================================================================== */
-const ACCENTS = ["#00e0ff", "#7c5cff", "#ff4f8b", "#ffb020", "#22d39a", "#ff6a3d", "#f5f5f5"];
+const ACCENTS = ["#8fa4ff", "#00e0ff", "#7c5cff", "#ff4f8b", "#ffb020", "#22d39a", "#ff6a3d", "#f5f5f5"];
 
 function applyAccent(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -544,10 +553,12 @@ function applyAccent(hex) {
   $$("#swatches button").forEach((b) => b.classList.toggle("active", b.dataset.c === hex));
 }
 function applyBg(mode) {
+  if (mode === "scene" && !window.Scene) mode = "network"; // no WebGL on this device
   window.Background && Background.setMode(mode);
   $$("#bg-seg button").forEach((b) => b.classList.toggle("active", b.dataset.bg === mode));
 }
 
+$("#bg-seg [data-bg=scene]").hidden = !window.Scene;
 $("#swatches").innerHTML = ACCENTS.map((c) => `<button data-c="${c}" style="--c:${c}" aria-label="Accent ${c}"></button>`).join("");
 $$("#swatches button").forEach((b) => b.addEventListener("click", () => {
   settings.accent = b.dataset.c; saveSettings(); applyAccent(settings.accent);
@@ -637,6 +648,28 @@ addEventListener("keydown", (e) => {
 /* =====================================================================
    MAIN LOOPS
    ===================================================================== */
+// The second colour of the 3D instruments: one per tab, and per Pomodoro phase
+const WARM = { clock: "#ff8a5c", stopwatch: "#45e6c0", timer: "#ffc766", work: "#ff5f78", short: "#d8ff7a", long: "#ff9ecb" };
+const PM_COOL = { short: "#22d39a", long: "#a77bff" };
+function drawScene(now) {
+  const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+  const min = now.getMinutes() + sec / 60;
+  const pomodoro = currentView === "pomodoro";
+  const last10 = currentView === "timer" && (tm.state === "done" || (tm.state === "running" && tmRemaining() <= 10000));
+  Scene.draw(currentView, {
+    sec,
+    min: (min / 60) * 2 * Math.PI,
+    hour: (((now.getHours() % 12) + min / 60) / 12) * 2 * Math.PI,
+    lap: (swNow() % 60000) / 60000,
+    left: tm.state === "idle" ? 1 : tm.duration ? clamp(tmRemaining() / tm.duration, 0, 1) : 0,
+    falling: tm.state === "running",
+    done: 1 - clamp(pmRemaining() / pmLen(pm.phase), 0, 1),
+    session: pm.session - (pm.phase === "work" ? 1 : 0),
+    cool: (pomodoro && PM_COOL[pm.phase]) || settings.accent,
+    warm: last10 ? "#ff5470" : WARM[pomodoro ? pm.phase : currentView],
+  });
+}
+
 // Smooth rendering (~60 fps) while the tab is visible
 function frame() {
   const now = new Date();
@@ -644,6 +677,7 @@ function frame() {
   if (currentView === "stopwatch") renderStopwatch();
   if (currentView === "timer" && tm.state !== "idle") renderTimer();
   if (currentView === "pomodoro") renderPomodoro();
+  if (document.body.dataset.bg === "scene") drawScene(now);
   requestAnimationFrame(frame);
 }
 
@@ -667,7 +701,7 @@ showView(currentView);
 swButtons();
 tmUI();
 pmUI();
-// Re-measure the sliding tab highlight whenever tab sizes change (e.g. once Poppins loads)
+// Re-measure the sliding tab highlight whenever tab sizes change (e.g. once the font loads)
 if ("ResizeObserver" in window) {
   const ro = new ResizeObserver(moveIndicator);
   $$(".tab").forEach((t) => ro.observe(t));
